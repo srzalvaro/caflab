@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#6d4039">
+<title>Ritmos Cafelito LAB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main id="app">
+  <section id="login" class="card" hidden>
+    <h1>Ritmos Cafelito LAB</h1>
+    <p class="muted">Escribe tu código personal o abre el enlace que te mandó el entrenador.</p>
+    <form id="login-form" autocomplete="off">
+      <label for="code">Tu código</label>
+      <input id="code" name="code" type="text" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx">
+      <button type="submit" class="primary">Entrar</button>
+      <p id="login-error" class="error" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <div id="view" hidden>
+    <section class="hero" aria-labelledby="hello">
+      <div>
+        <h1 id="hello"></h1>
+        <p class="hero-sub" id="hero-sub"></p>
+      </div>
+      <div>
+        <div class="hero-label">Ritmo medio del test</div>
+        <div class="big" id="thr"></div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="t-wo">
+      <h2 id="t-wo">Entreno</h2>
+      <div id="wo-head"></div>
+      <div class="seg" id="seg" role="group" aria-label="Versión del entreno">
+        <button type="button" id="lv-normal" aria-pressed="true">Normal</button>
+        <button type="button" id="lv-sencillo" aria-pressed="false">Sencillo</button>
+      </div>
+      <div id="blocks" class="blocks"></div>
+      <p class="tip" id="wo-tip"></p>
+      <div id="others" class="others"></div>
+    </section>
+
+    <section class="card" aria-labelledby="t-z">
+      <h2 id="t-z">Tus zonas</h2>
+      <div class="zones" id="zones"></div>
+      <p class="muted small">Calculadas con tu último test de 2 km. Las zonas del entreno elegido van resaltadas.</p>
+    </section>
+
+    <section class="card" aria-labelledby="t-p">
+      <h2 id="t-p">Tu progreso</h2>
+      <div id="chart" role="img" aria-label="Evolución del ritmo medio de tus tests"></div>
+      <p class="muted small" id="prog"></p>
+    </section>
+
+    <footer>
+      <button type="button" id="forget" class="linkish">Cambiar de código</button>
+      <p class="muted small">Tus datos solo se abren en este móvil con tu código. Si cambias de móvil, abre otra vez tu enlace.</p>
+    </footer>
+  </div>
+</main>
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>

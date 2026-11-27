@@ -1,0 +1,12 @@
+{
+  "name": "caflab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Ritmos personales para Cafelito LAB: web estática con datos cifrados.",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "serve": "python3 -m http.server 8000"
+  },
+  "engines": { "node": ">=20" }
+}
