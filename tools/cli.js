@@ -152,6 +152,27 @@ const commands = {
     const out = ['nombre;código;enlace', ...src.runners.map((r) => `${r.name};${r.code};${src.base}#c=${r.code}`)].join('\n') + '\n';
     fs.writeFileSync(path.join(WORK, 'enlaces.csv'), out); console.log('Escrito .work/enlaces.csv (no se sube a GitHub).');
   },
+  async demo() { // Copia de la web con el código de UN corredor ya puesto, para enseñarla sin enlace (p. ej. como artefacto privado)
+    const [who, out] = args;
+    if (!out) die('Uso: demo <nombre|código> <carpeta de salida>');
+    const src = await loadSource(); const r = findRunner(src, who);
+    await build(src);
+    const code = normalizeCode(r.code);
+    fs.rmSync(out, { recursive: true, force: true });
+    fs.mkdirSync(path.join(out, 'assets'), { recursive: true }); fs.mkdirSync(path.join(out, 'data'));
+    fs.copyFileSync(path.join(ROOT, 'index.html'), path.join(out, 'index.html'));
+    for (const f of ['app.js', 'pace.js', 'seal.js', 'style.css']) fs.copyFileSync(path.join(ROOT, 'assets', f), path.join(out, 'assets', f));
+    const id = await fileId(code);
+    fs.copyFileSync(path.join(DATA, id + '.json'), path.join(out, 'data', id + '.json'));
+    const p = path.join(out, 'assets', 'app.js');
+    let js = fs.readFileSync(p, 'utf8');
+    const a = 'const code = codeFromUrl() || store.get();';
+    const b = "if (!codeFromUrl()) history.replaceState(null, '', '#c=' + encodeURIComponent(code));";
+    if (!js.includes(a) || !js.includes(b)) die('app.js ha cambiado: actualiza el comando demo.');
+    js = js.replace(a, `const code = codeFromUrl() || store.get() || '${code}';`).replace(b, '');
+    fs.writeFileSync(p, js);
+    console.log(`Demo de ${r.name} en ${out} (contiene su código: no la publiques en abierto).`);
+  },
   async export() { console.log(JSON.stringify(await loadSource(), null, 1)); },
   async build() { await build(await loadSource()); },
 };
