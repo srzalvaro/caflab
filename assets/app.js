@@ -107,29 +107,44 @@ function renderWorkout(t) {
   $('seg').hidden = !both;
   ['normal', 'sencillo'].forEach((l) => $('lv-' + l).setAttribute('aria-pressed', String(l === LEVEL)));
 
+  // Una fila: duración + esfuerzo a la izquierda, ritmo y metros a la derecha.
+  const partRow = (secs, effort, suffix) => {
+    const e = EFFORT[effort];
+    used[e.zone] = true;
+    const row = el('div', 'part');
+    const left = el('div');
+    left.appendChild(el('b', null, dur(secs) + ' ' + effort.toLowerCase() + (suffix || '')));
+    left.appendChild(el('div', 'small muted', e.zone + ' · ' + e.lo + '–' + e.hi + ' % del test'));
+    const right = el('div', 'right');
+    if (t) {
+      right.appendChild(el('b', null, fmt(paceAt(t, e.hi)) + ' – ' + fmt(paceAt(t, e.lo)) + ' /km'));
+      right.appendChild(el('div', 'small muted', '≈ ' + dist(t, e.lo, secs) + '–' + dist(t, e.hi, secs) + ' m'));
+    }
+    row.appendChild(left); row.appendChild(right);
+    return row;
+  };
+  // Un tramo es [segundos, esfuerzo] o un grupo anidado { reps, parts }.
+  const addParts = (container, parts) => {
+    for (const p of parts) {
+      if (Array.isArray(p)) { container.appendChild(partRow(p[0], p[1])); continue; }
+      const inner = el('div', 'inner');
+      inner.appendChild(el('div', 'ireps', p.reps + ' ×'));
+      const list = el('div', 'parts');
+      addParts(list, p.parts);
+      inner.appendChild(list); container.appendChild(inner);
+    }
+  };
   for (const b of w.levels[LEVEL]) {
     const card = el('div', 'block');
     card.appendChild(el('div', 'reps', b.reps + ' ×'));
     const list = el('div', 'parts');
-    for (const [secs, effort] of b.parts) {
-      const e = EFFORT[effort];
-      used[e.zone] = true;
-      const row = el('div', 'part');
-      const left = el('div');
-      left.appendChild(el('b', null, dur(secs) + ' ' + effort.toLowerCase()));
-      left.appendChild(el('div', 'small muted', e.zone + ' · ' + e.lo + '–' + e.hi + ' % del test'));
-      const right = el('div', 'right');
-      if (t) {
-        right.appendChild(el('b', null, fmt(paceAt(t, e.hi)) + ' – ' + fmt(paceAt(t, e.lo)) + ' /km'));
-        right.appendChild(el('div', 'small muted', '≈ ' + dist(t, e.lo, secs) + '–' + dist(t, e.hi, secs) + ' m'));
-      }
-      row.appendChild(left); row.appendChild(right); list.appendChild(row);
-    }
+    addParts(list, b.parts);
+    if (b.rec) list.appendChild(partRow(b.rec[0], b.rec[1], ' entre bloques'));
     card.appendChild(list); blocks.appendChild(card);
   }
   const tip = $('wo-tip');
   tip.hidden = false;
-  tip.textContent = w.note || 'Fuerte, controlado y suave trote se traducen a % de tu test. Esa equivalencia es provisional hasta que la confirme el entrenador.';
+  tip.textContent = (w.note ? w.note + ' ' : '') + 'Fuerte, controlado y suave trote se traducen a % de tu test. Esa equivalencia es provisional hasta que la confirme el entrenador.';
 
   if (ws.length > 1) {
     const t0 = todayLocal();

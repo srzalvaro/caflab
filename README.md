@@ -23,6 +23,8 @@ Necesita Node 20 o superior. Todos los comandos llevan la clave: `ADMIN_PASS=...
 | `import-tests tests.csv` | Importa tests desde un CSV `nombre;fecha;tiempo` (fecha `AAAA-MM-DD`, tiempo `8:44` o `524`) |
 | `add-test "Nombre" 2026-11-17 8:44` | Añade o corrige un test |
 | `add-workouts entrenos.json` | Añade o actualiza entrenos (ver formato) |
+| `remove-workout AAAA-MM-DD ["título"]` | Elimina entrenos de una fecha |
+| `demo "Nombre" carpeta` | Copia de la web con el código de ese corredor ya puesto, para enseñarla sin enlace |
 | `new-code "Nombre"` | Nuevo código para quien perdió el suyo |
 | `remove-runner "Nombre"` | Baja de un corredor |
 | `links` | Escribe `.work/enlaces.csv` con los enlaces (no se sube a GitHub) |
@@ -45,7 +47,7 @@ Después de cualquier cambio, sube `data/` y `private/` con git. GitHub Pages pu
 }
 ```
 
-Cada `parts` es `[segundos, esfuerzo]`. Los esfuerzos válidos son `Fuerte`, `Controlado`, `Suave trote` y `Recuperación`. Su equivalencia en % del test está en `assets/pace.js` (`EFFORT`) y es provisional hasta que la confirme el entrenador.
+Cada `parts` es `[segundos, esfuerzo]` o un grupo anidado `{ "reps": 2, "parts": [...] }`. Un bloque puede llevar `"rec": [segundos, esfuerzo]` para la recuperación entre bloques. Los esfuerzos válidos son `Fuerte`, `Controlado`, `Suave trote` y `Recuperación`. Su equivalencia en % del test está en `assets/pace.js` (`EFFORT`) y es provisional hasta que la confirme el entrenador.
 
 ## Ritmos
 

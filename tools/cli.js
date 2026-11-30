@@ -58,10 +58,12 @@ function validateWorkout(w) {
   if (!w.title || !w.levels || !Object.keys(w.levels).length) die('Entreno incompleto: ' + w.date);
   for (const lv of Object.keys(w.levels)) {
     if (!['normal', 'sencillo'].includes(lv)) die('Nivel desconocido: ' + lv);
-    for (const b of w.levels[lv]) for (const [secs, effort] of b.parts) {
+    const check = (secs, effort) => {
       if (!(secs > 0)) die('Duración no válida en ' + w.title);
       if (!['Fuerte', 'Controlado', 'Suave trote', 'Recuperación'].includes(effort)) die('Esfuerzo desconocido: ' + effort);
-    }
+    };
+    const walk = (parts) => { for (const p of parts) { if (Array.isArray(p)) check(p[0], p[1]); else { if (!(p.reps > 0)) die('Repeticiones no válidas en ' + w.title); walk(p.parts); } } };
+    for (const b of w.levels[lv]) { walk(b.parts); if (b.rec) check(b.rec[0], b.rec[1]); }
   }
 }
 
@@ -146,6 +148,14 @@ const commands = {
       if (i >= 0) src.workouts[i] = w; else src.workouts.push(w);
     }
     await saveSource(src); await build(src);
+  },
+  async 'remove-workout'() {
+    const [date, title] = args;
+    if (!date) die('Uso: remove-workout AAAA-MM-DD ["título"]');
+    const src = await loadSource(); const n0 = src.workouts.length;
+    src.workouts = src.workouts.filter((w) => !(w.date === date && (!title || w.title === title)));
+    if (src.workouts.length === n0) die('No hay ningún entreno con esa fecha.');
+    await saveSource(src); await build(src); console.log('Eliminados: ' + (n0 - src.workouts.length));
   },
   async links() {
     const src = await loadSource(); fs.mkdirSync(WORK, { recursive: true });

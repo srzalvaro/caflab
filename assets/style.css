@@ -52,6 +52,8 @@ footer { display: flex; flex-direction: column; align-items: flex-start; }
 .part { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .part:last-child { border-bottom: 0; }
 .part b { font-weight: 700; }
+.inner { display: flex; gap: 10px; border-left: 3px solid var(--line); padding-left: 10px; margin: 4px 0; }
+.ireps { font-family: var(--display); font-weight: 800; font-size: 22px; line-height: 1; color: var(--accent); padding-top: 12px; min-width: 38px; }
 .right { text-align: right; font-variant-numeric: tabular-nums; }
 .tip { margin: 0; border-left: 4px solid var(--accent); background: var(--soft); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 14px; }
 .wo-title { font-weight: 700; font-size: 17px; }

@@ -65,6 +65,11 @@ test('un código nuevo invalida el anterior y no cambia archivos sin cambios', a
   const after = fs.readdirSync(path.join(root, 'data')).sort();
   assert.equal(after.length, 2);
   assert.ok(after.includes((await fileId(n[1])) + '.json'));
+
+  run('remove-workout', '2026-12-01');
+  const boxL = JSON.parse(fs.readFileSync(path.join(root, 'data', (await fileId(n[1])) + '.json'), 'utf8'));
+  assert.equal(JSON.parse(await open(boxL, n[1].replace(/-/g, ''))).workouts.length, 0);
+  assert.throws(() => execFileSync('node', [CLI, 'remove-workout', '2026-12-01'], { env, stdio: 'pipe' }));
 });
 
 test('rechaza una clave de administrador incorrecta y entrenos inválidos', () => {
