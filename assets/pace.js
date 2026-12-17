@@ -13,6 +13,7 @@ export const ZONES = [
 // Equivalencias propuestas: pendientes de confirmar con el entrenador.
 export const EFFORT = {
   'Fuerte': { zone: 'Z5', lo: 100, hi: 105 },
+  'Muy fuerte': { zone: 'Z5', lo: 100, hi: 105 },
   'Controlado': { zone: 'Z3', lo: 80, hi: 87 },
   'Suave trote': { zone: 'Z1', lo: 60, hi: 70 },
   'Recuperación': { zone: 'Z1', lo: 60, hi: 70 },

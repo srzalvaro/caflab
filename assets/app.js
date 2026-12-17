@@ -108,25 +108,30 @@ function renderWorkout(t) {
   ['normal', 'sencillo'].forEach((l) => $('lv-' + l).setAttribute('aria-pressed', String(l === LEVEL)));
 
   // Una fila: duración + esfuerzo a la izquierda, ritmo y metros a la derecha.
-  const partRow = (secs, effort, suffix) => {
+  // Un tramo por tiempo (secs) o por distancia (meters).
+  const partRow = ({ secs, meters, effort, suffix }) => {
     const e = EFFORT[effort];
     used[e.zone] = true;
     const row = el('div', 'part');
     const left = el('div');
-    left.appendChild(el('b', null, dur(secs) + ' ' + effort.toLowerCase() + (suffix || '')));
+    const what = meters ? meters.toLocaleString('es-ES') + ' m' : dur(secs);
+    left.appendChild(el('b', null, what + ' ' + effort.toLowerCase() + (suffix || '')));
     left.appendChild(el('div', 'small muted', e.zone + ' · ' + e.lo + '–' + e.hi + ' % del test'));
     const right = el('div', 'right');
     if (t) {
       right.appendChild(el('b', null, fmt(paceAt(t, e.hi)) + ' – ' + fmt(paceAt(t, e.lo)) + ' /km'));
-      right.appendChild(el('div', 'small muted', '≈ ' + dist(t, e.lo, secs) + '–' + dist(t, e.hi, secs) + ' m'));
+      right.appendChild(el('div', 'small muted', meters
+        ? 'tiempo ' + fmt(paceAt(t, e.hi) * meters / 1000) + ' – ' + fmt(paceAt(t, e.lo) * meters / 1000)
+        : '≈ ' + dist(t, e.lo, secs) + '–' + dist(t, e.hi, secs) + ' m'));
     }
     row.appendChild(left); row.appendChild(right);
     return row;
   };
-  // Un tramo es [segundos, esfuerzo] o un grupo anidado { reps, parts }.
+  // Un tramo es [segundos, esfuerzo], { m: metros, effort } o un grupo anidado { reps, parts }.
   const addParts = (container, parts) => {
     for (const p of parts) {
-      if (Array.isArray(p)) { container.appendChild(partRow(p[0], p[1])); continue; }
+      if (Array.isArray(p)) { container.appendChild(partRow({ secs: p[0], effort: p[1] })); continue; }
+      if (p.m !== undefined) { container.appendChild(partRow({ meters: p.m, effort: p.effort })); continue; }
       const inner = el('div', 'inner');
       inner.appendChild(el('div', 'ireps', p.reps + ' ×'));
       const list = el('div', 'parts');
@@ -139,12 +144,12 @@ function renderWorkout(t) {
     card.appendChild(el('div', 'reps', b.reps + ' ×'));
     const list = el('div', 'parts');
     addParts(list, b.parts);
-    if (b.rec) list.appendChild(partRow(b.rec[0], b.rec[1], ' entre bloques'));
+    if (b.rec) list.appendChild(partRow({ secs: b.rec[0], effort: b.rec[1], suffix: ' ' + (b.rec[2] || 'entre bloques') }));
     card.appendChild(list); blocks.appendChild(card);
   }
   const tip = $('wo-tip');
   tip.hidden = false;
-  tip.textContent = (w.note ? w.note + ' ' : '') + 'Fuerte, controlado y suave trote se traducen a % de tu test. Esa equivalencia es provisional hasta que la confirme el entrenador.';
+  tip.textContent = (w.note ? w.note + ' ' : '') + 'Los esfuerzos del entrenador (muy fuerte, fuerte, controlado, suave) se traducen a % de tu test. Esa equivalencia es provisional hasta que la confirme él.';
 
   if (ws.length > 1) {
     const t0 = todayLocal();

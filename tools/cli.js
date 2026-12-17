@@ -7,7 +7,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { seal, open, fileId, normalizeCode } from '../assets/seal.js';
-import { parseTime } from '../assets/pace.js';
+import { parseTime, EFFORT } from '../assets/pace.js';
 
 const ROOT = process.env.CAFLAB_ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'private', 'source.enc.json');
@@ -60,9 +60,15 @@ function validateWorkout(w) {
     if (!['normal', 'sencillo'].includes(lv)) die('Nivel desconocido: ' + lv);
     const check = (secs, effort) => {
       if (!(secs > 0)) die('Duración no válida en ' + w.title);
-      if (!['Fuerte', 'Controlado', 'Suave trote', 'Recuperación'].includes(effort)) die('Esfuerzo desconocido: ' + effort);
+      if (!Object.keys(EFFORT).includes(effort)) die('Esfuerzo desconocido: ' + effort);
     };
-    const walk = (parts) => { for (const p of parts) { if (Array.isArray(p)) check(p[0], p[1]); else { if (!(p.reps > 0)) die('Repeticiones no válidas en ' + w.title); walk(p.parts); } } };
+    const walk = (parts) => {
+      for (const p of parts) {
+        if (Array.isArray(p)) check(p[0], p[1]);                 // [segundos, esfuerzo]
+        else if (p.m !== undefined) check(p.m, p.effort);          // { m: metros, effort }
+        else { if (!(p.reps > 0)) die('Repeticiones no válidas en ' + w.title); walk(p.parts); }
+      }
+    };
     for (const b of w.levels[lv]) { walk(b.parts); if (b.rec) check(b.rec[0], b.rec[1]); }
   }
 }

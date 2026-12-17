@@ -72,6 +72,20 @@ test('un código nuevo invalida el anterior y no cambia archivos sin cambios', a
   assert.throws(() => execFileSync('node', [CLI, 'remove-workout', '2026-12-01'], { env, stdio: 'pipe' }));
 });
 
+test('acepta tramos por distancia y rechaza uno sin esfuerzo válido', () => {
+  const ok = path.join(root, 'dist.json');
+  fs.writeFileSync(ok, JSON.stringify({
+    date: '2026-12-15', title: 'Martes 15 · 4 × 1000',
+    levels: { normal: [{ reps: 4, parts: [{ m: 1000, effort: 'Muy fuerte' }], rec: [90, 'Recuperación', 'entre repeticiones'] }] },
+  }));
+  run('add-workouts', ok);
+  const bad = path.join(root, 'dist-bad.json');
+  fs.writeFileSync(bad, JSON.stringify({
+    date: '2026-12-15', title: 'x', levels: { normal: [{ reps: 1, parts: [{ m: 1000, effort: 'Rapidísimo' }] }] },
+  }));
+  assert.throws(() => execFileSync('node', [CLI, 'add-workouts', bad], { env, stdio: 'pipe' }));
+});
+
 test('rechaza una clave de administrador incorrecta y entrenos inválidos', () => {
   assert.throws(() => execFileSync('node', [CLI, 'build'], { env: { ...env, ADMIN_PASS: 'mala' }, stdio: 'pipe' }));
   const bad = path.join(root, 'bad.json');
